@@ -12,16 +12,27 @@ def fetch_stock_data(ticker):
     }
 
 
+    try:
+        response = requests.get(url, params=params, timeout=10)
+        response.raise_for_status()
+        logging.info(f"API response status code: {response.status_code}")
+    except requests.exceptions.RequestException as error:
+        logging.error(f"Request failed: {error}")
+        return None
+    try:
+        data = response.json()
+        if not isinstance(data, dict):
+            logging.error("Data is not dictionary")
+            return None
+    except requests.exceptions.JSONDecodeError as error:
+        logging.error(f"Invalid JSON: {error}")
+        return None
 
-    response = requests.get(url, params=params)
-    logging.info(f"API response status code: {response.status_code}")
-
-
-    data = response.json()
     quote = data.get("Global Quote")
     if not quote:
         logging.warning(f"No stock data for {ticker}")
         return None
+
     price = float(quote["05. price"])
     open = float(quote["02. open"])
     high = float(quote["03. high"])
