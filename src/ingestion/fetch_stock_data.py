@@ -29,10 +29,25 @@ def fetch_stock_data(ticker):
         return None
 
     quote = data.get("Global Quote")
-    if not quote:
-        logging.warning(f"No stock data for {ticker}")
+    if not quote or not isinstance(quote, dict):
+        logging.warning(f"No stock data for {ticker} && Quote is not dictionary")
         return None
 
+    required_fields = [
+    "01. symbol",
+    "02. open",
+    "03. high",
+    "04. low",
+    "05. price",
+    "06. volume",
+    "07. latest trading day",
+    "08. previous close"
+    ]
+
+    if not all(field in quote for field in  required_fields):
+        logging.error("Missing field in quote")
+        return None
+    
     price = float(quote["05. price"])
     open = float(quote["02. open"])
     high = float(quote["03. high"])
