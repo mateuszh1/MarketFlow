@@ -1,5 +1,6 @@
 import requests
 import logging
+import math
 
 def fetch_stock_data(ticker):
     logging.info(f"Start downloading data for {ticker}")
@@ -47,19 +48,30 @@ def fetch_stock_data(ticker):
     if not all(field in quote for field in  required_fields):
         logging.error("Missing field in quote")
         return None
-    
-    price = float(quote["05. price"])
-    open = float(quote["02. open"])
-    high = float(quote["03. high"])
-    low = float(quote["04. low"])
-    previous_close = float(quote["08. previous close"])
-    volume = int(quote["06. volume"])
+    try:
+        price = float(quote["05. price"])
+        open_price = float(quote["02. open"])
+        high = float(quote["03. high"])
+        low =float(quote["04. low"])
+        previous_close = float(quote["08. previous close"])
+        volume = int(quote["06. volume"])
+    except (ValueError,TypeError,OverflowError) as error:
+        logging.error(f"Invalid data type: {error}")
+        return None
+    prices = [open_price, high, low, price, previous_close]
+
+    if not all(math.isfinite(p) and p > 0 for p in prices):
+        logging.error("Invalid price value detected")
+        return None
+    if volume < 0:
+        logging.error("Negative volume value detected")
+        return None
 
     clean_data = {
 
     "Symbol": quote["01. symbol"],
     "Date": quote["07. latest trading day"],
-    "Open": open,
+    "Open": open_price,
     "High": high,
     "Low": low,
     "Price": price,

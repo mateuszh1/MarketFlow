@@ -7,7 +7,7 @@ def save_stock_data(stock):
    if stock is None:
       return None
    logging.info("Start INSERT to databse")
-   password = getpass("Hasło do postgers: ")
+   password = getpass("Postgers password: ")
    with psycopg.connect(
       dbname="data_engineering", 
       user="postgres",
